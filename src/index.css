@@ -1,0 +1,197 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Option 2: Boardroom Light (Default — Best for SteerCo Reports & PDF Exports) */
+:root,
+[data-theme="boardroom-light"] {
+  --bg-app: #f4f6f9;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f8fafc;
+  --bg-hover: #f1f5f9;
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --accent-primary: #1e3a8a;
+  --accent-primary-hover: #172554;
+  --accent-secondary: #0d9488;
+  --accent-ink: #ffffff;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --rag-green: #059669;
+  --rag-amber: #d97706;
+  --rag-red: #dc2626;
+  --rag-green-bg: #dcfce7;
+  --rag-green-text: #166534;
+  --rag-amber-bg: #fef3c7;
+  --rag-amber-text: #92400e;
+  --rag-amber-soft-bg: #fef9c3;
+  --rag-amber-soft-text: #854d0e;
+  --rag-red-bg: #fee2e2;
+  --rag-red-text: #991b1b;
+  --neutral-cell-bg: #f8fafc;
+  --neutral-cell-text: #475569;
+  --alert-ok-bg: #f0fdf4;
+  --alert-ok-border: #bbf7d0;
+  --alert-ok-text: #166534;
+  --alert-err-bg: #fef2f2;
+  --alert-err-border: #fecaca;
+  --alert-err-text: #991b1b;
+  --code-bg: #0f172a;
+  --code-text: #e2e8f0;
+  --backdrop: rgba(15, 23, 42, 0.42);
+  color-scheme: light;
+}
+
+/* Option 1: Executive NOC Dark (Recommended for Live Telecom & AIOps) */
+[data-theme="noc-dark"] {
+  --bg-app: #0b1120;
+  --bg-surface: #151f32;
+  --bg-subtle: #101929;
+  --bg-hover: #1c2a44;
+  --border-subtle: #243247;
+  --border-strong: #334663;
+  --accent-primary: #06b6d4;
+  --accent-primary-hover: #0891b2;
+  --accent-secondary: #6366f1;
+  --accent-ink: #0b1120;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --rag-green: #10b981;
+  --rag-amber: #f59e0b;
+  --rag-red: #f43f5e;
+  --rag-green-bg: rgba(16, 185, 129, 0.16);
+  --rag-green-text: #34d399;
+  --rag-amber-bg: rgba(245, 158, 11, 0.16);
+  --rag-amber-text: #fbbf24;
+  --rag-amber-soft-bg: rgba(245, 158, 11, 0.1);
+  --rag-amber-soft-text: #fcd34d;
+  --rag-red-bg: rgba(244, 63, 94, 0.18);
+  --rag-red-text: #fb7185;
+  --neutral-cell-bg: #101929;
+  --neutral-cell-text: #94a3b8;
+  --alert-ok-bg: rgba(16, 185, 129, 0.12);
+  --alert-ok-border: rgba(16, 185, 129, 0.35);
+  --alert-ok-text: #6ee7b7;
+  --alert-err-bg: rgba(244, 63, 94, 0.12);
+  --alert-err-border: rgba(244, 63, 94, 0.35);
+  --alert-err-text: #fda4af;
+  --code-bg: #070b14;
+  --code-text: #e2e8f0;
+  --backdrop: rgba(2, 6, 23, 0.65);
+  color-scheme: dark;
+}
+
+/* Option 3: Industrial Hybrid (Smart Mine / Private 5G Signature) */
+[data-theme="industrial-hybrid"] {
+  --bg-app: #111315;
+  --bg-surface: #1a1d21;
+  --bg-subtle: #15181c;
+  --bg-hover: #22262c;
+  --border-subtle: #2c3138;
+  --border-strong: #3e454f;
+  --accent-primary: #3b82f6;
+  --accent-primary-hover: #2563eb;
+  --accent-secondary: #f59e0b;
+  --accent-ink: #ffffff;
+  --text-primary: #f3f4f6;
+  --text-secondary: #d1d5db;
+  --text-muted: #9ca3af;
+  --rag-green: #22c55e;
+  --rag-amber: #eab308;
+  --rag-red: #ef4444;
+  --rag-green-bg: rgba(34, 197, 94, 0.16);
+  --rag-green-text: #4ade80;
+  --rag-amber-bg: rgba(234, 179, 8, 0.16);
+  --rag-amber-text: #facc15;
+  --rag-amber-soft-bg: rgba(234, 179, 8, 0.1);
+  --rag-amber-soft-text: #fde047;
+  --rag-red-bg: rgba(239, 68, 68, 0.18);
+  --rag-red-text: #f87171;
+  --neutral-cell-bg: #15181c;
+  --neutral-cell-text: #9ca3af;
+  --alert-ok-bg: rgba(34, 197, 94, 0.12);
+  --alert-ok-border: rgba(34, 197, 94, 0.35);
+  --alert-ok-text: #86efac;
+  --alert-err-bg: rgba(239, 68, 68, 0.12);
+  --alert-err-border: rgba(239, 68, 68, 0.35);
+  --alert-err-text: #fca5a5;
+  --code-bg: #0c0e10;
+  --code-text: #e5e7eb;
+  --backdrop: rgba(0, 0, 0, 0.65);
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Clean print layout forces Boardroom Light appearance */
+@media print {
+  header,
+  .no-print {
+    display: none !important;
+  }
+  :root,
+  [data-theme="noc-dark"],
+  [data-theme="industrial-hybrid"] {
+    --bg-app: #ffffff;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f8fafc;
+    --border-subtle: #e2e8f0;
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .print-break-avoid {
+    break-inside: avoid;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Private 5G PMO Governance & AI Transformation Dashboard",
+  "description": "Executive portfolio command center showcasing Private 5G Smart Mine AIOps governance, EVM FinOps control, stage-gate compliance, RAID escalations, and AI-enabled PMO transformation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

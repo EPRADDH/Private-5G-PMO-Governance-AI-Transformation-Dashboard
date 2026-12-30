@@ -1,0 +1,6 @@
+dependency_id,project_id,name,vendor,required_by_date,forecast_date,owner,status,impact_area,mitigation
+D1,PRJ-01,"Vendor EMS Read-Only API Credentials","OEM Telecom EMS",2026-12-08,2027-01-04,"Vendor Lead / Procurement",Blocked,"Canonical Pipeline & G3 Live Feed","Mock adapter deployed; W3 escalation path raised to VP Procurement; ITSM contract tests re-sequenced."
+D2,PRJ-01,"Underground Fiber Splice & Shaft Access","Site Civil Partner",2026-11-28,2026-11-28,"Mine Infra Lead",Cleared,"gNodeB Backhaul","Completed inside planned maintenance window."
+D3,PRJ-01,"Canonical Topology Feed Schema Lock","NMS Integrator",2026-12-18,2026-12-23,"Data Architect",Delayed,"Alarm Correlation Engine","Versioned schema v1.2 frozen; non-critical optional attributes moved to backlog."
+D4,PRJ-03,"ITSM Sandbox Endpoint & OAuth Scope","Enterprise IT Ops",2026-12-12,2026-12-12,"S. Nair",Cleared,"Bi-directional Ticket Sync","Idempotency & DLQ tests passed at 97.4% synthetic reliability."
+D5,PRJ-05,"SOC Penetration Test Sign-Off","Cyber Assurance Team",2027-01-22,2027-01-22,"K. Chatterjee",On Track,"Gate 4 ORR Security Exit","Pre-scan completed; zero critical CVEs outstanding."
