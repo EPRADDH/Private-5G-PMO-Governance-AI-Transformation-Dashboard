@@ -17,6 +17,7 @@ const FORMULA_SEED_DIR = path.resolve(FORMULA_DIR, 'seed');
 const FORMULA_CSV_PATH = path.resolve(FORMULA_DIR, 'kpi_formula_engine.csv');
 const FORMULA_XLSX_PATH = path.resolve(FORMULA_DIR, 'kpi_formula_engine.xlsx');
 const FORMULA_SEED_PATH = path.resolve(FORMULA_SEED_DIR, 'kpi_formula_engine.csv');
+const ARTIFACTS_DIR = path.resolve(ROOT_DIR, 'artifacts');
 const SCHEMA_PATH = path.resolve(DATA_DIR, 'schema.json');
 const COMBINED_WORKBOOK_PATH = path.resolve(XLSX_DIR, 'private_5g_pmo_workbook.xlsx');
 
@@ -628,6 +629,52 @@ async function startServer() {
       rebuildCombinedWorkbook();
     }
     res.json(getFormulaPayload());
+  });
+
+  // ===== Executive Governance Artifacts (/artifacts/*.md) =====
+  app.get('/api/artifacts', (_req, res) => {
+    try {
+      if (!fs.existsSync(ARTIFACTS_DIR)) {
+        return res.json({ artifacts: [] });
+      }
+      const files = fs
+        .readdirSync(ARTIFACTS_DIR)
+        .filter((f) => f.endsWith('.md'))
+        .sort();
+      const artifacts = files.map((filename) => {
+        const fullPath = path.resolve(ARTIFACTS_DIR, path.basename(filename));
+        const stats = fs.statSync(fullPath);
+        const content = fs.readFileSync(fullPath, 'utf-8');
+        const firstHeading = content
+          .split('\n')
+          .find((line) => line.startsWith('# '))
+          ?.replace(/^#\s+/, '')
+          .trim();
+        return {
+          filename,
+          title: firstHeading || filename.replace(/\.md$/, '').replace(/_/g, ' '),
+          sizeBytes: stats.size,
+          lastModifiedUtc: stats.mtime.toISOString(),
+          content,
+        };
+      });
+      res.json({ artifacts });
+    } catch (err) {
+      console.error('GET /api/artifacts error:', err);
+      res.status(500).json({ error: 'Failed to read /artifacts/ directory.' });
+    }
+  });
+
+  app.get('/api/artifacts/:filename', (req, res) => {
+    const safeName = path.basename(req.params.filename);
+    if (!safeName.endsWith('.md')) {
+      return res.status(400).json({ error: 'Only .md artifact downloads are allowed.' });
+    }
+    const fullPath = path.resolve(ARTIFACTS_DIR, safeName);
+    if (!fullPath.startsWith(ARTIFACTS_DIR + path.sep) || !fs.existsSync(fullPath)) {
+      return res.status(404).json({ error: 'Artifact not found.' });
+    }
+    return res.download(fullPath, safeName);
   });
 
   // Mount Vite middlewares in dev, serve dist in production

@@ -17,6 +17,7 @@ import type { DatasetPayload } from '../data/dataEngine';
 import { ProjectRecord, formatIst } from '../data/pmoData';
 import { PortfolioMatrix } from './PortfolioMatrix';
 import { FormulaEngineEditor } from './FormulaEngineEditor';
+import { ArtifactsPanel } from './ArtifactsPanel';
 import type { LiveFormulaView } from './SlideOverDrawer';
 
 interface DataManagerProps {
@@ -38,7 +39,9 @@ export const DataManager: React.FC<DataManagerProps> = ({
   onSelectProject,
   isSyncing,
 }) => {
-  const [subView, setSubView] = useState<'spreadsheets' | 'formulas' | 'portfolio'>('spreadsheets');
+  const [subView, setSubView] = useState<'spreadsheets' | 'formulas' | 'portfolio' | 'artifacts'>(
+    'spreadsheets'
+  );
   const [selectedKey, setSelectedKey] = useState<string>(datasets[0]?.key || 'projects_finops');
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [draftRow, setDraftRow] = useState<Record<string, string | number | boolean>>({});
@@ -259,6 +262,17 @@ export const DataManager: React.FC<DataManagerProps> = ({
           >
             Portfolio Matrix
           </button>
+          <button
+            type="button"
+            onClick={() => setSubView('artifacts')}
+            className={`px-3.5 py-1.5 text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
+              subView === 'artifacts'
+                ? 'bg-[var(--accent-primary)] text-[var(--accent-ink)]'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            /artifacts/ Pack
+          </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -314,6 +328,8 @@ export const DataManager: React.FC<DataManagerProps> = ({
           liveFormulas={liveFormulas}
           onSelectProject={onSelectProject}
         />
+      ) : subView === 'artifacts' ? (
+        <ArtifactsPanel />
       ) : subView === 'formulas' && formulaDataset ? (
         <FormulaEngineEditor formulaDataset={formulaDataset} onRefresh={onRefresh} />
       ) : (
