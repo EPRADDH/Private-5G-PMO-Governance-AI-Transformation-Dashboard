@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import type { DatasetPayload } from '../data/dataEngine';
+import { formatIst } from '../data/pmoData';
 
 interface FormulaEngineEditorProps {
   formulaDataset: DatasetPayload;
@@ -448,7 +449,7 @@ export const FormulaEngineEditor: React.FC<FormulaEngineEditorProps> = ({
           ))}
         </select>
         <div className="text-[11px] font-mono text-[var(--text-muted)] tabular-nums">
-          Last modified: {formulaDataset.lastModifiedUtc.replace('T', ' ').slice(0, 16)} UTC
+          Last modified: {formatIst(formulaDataset.lastModifiedUtc)}
         </div>
       </div>
 

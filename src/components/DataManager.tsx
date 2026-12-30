@@ -14,7 +14,7 @@ import {
   FileJson,
 } from 'lucide-react';
 import type { DatasetPayload } from '../data/dataEngine';
-import type { ProjectRecord } from '../data/pmoData';
+import { ProjectRecord, formatIst } from '../data/pmoData';
 import { PortfolioMatrix } from './PortfolioMatrix';
 import { FormulaEngineEditor } from './FormulaEngineEditor';
 import type { LiveFormulaView } from './SlideOverDrawer';
@@ -356,7 +356,7 @@ export const DataManager: React.FC<DataManagerProps> = ({
                   <div className="mt-2 pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
                     <span>{ds.cadenceLabel}</span>
                     <span className="font-mono tabular-nums">
-                      {ds.lastModifiedUtc.replace('T', ' ').slice(0, 16)} UTC
+                      {formatIst(ds.lastModifiedUtc)}
                     </span>
                   </div>
                 </button>

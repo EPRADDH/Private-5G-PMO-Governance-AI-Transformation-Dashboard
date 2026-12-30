@@ -21,6 +21,7 @@ import {
   RagStatus,
   SNAPSHOT_UTC,
   computeProjectRag,
+  formatIst,
 } from './data/pmoData';
 import {
   AllDatasetsResponse,
@@ -35,6 +36,7 @@ import { DataManager } from './components/DataManager';
 import { LiveFormulaView, SlideOverDrawer } from './components/SlideOverDrawer';
 import { RagLabel } from './components/RagLabel';
 import { ThemeSwitcher } from './components/ThemeSwitcher';
+import { ProfileMasthead } from './components/ProfileMasthead';
 import { ThemeId, applyThemeToDom, loadSavedTheme } from './theme';
 
 type ActiveTab = 'overview' | 'governance' | 'raid' | 'ai' | 'data';
@@ -62,7 +64,9 @@ export default function App() {
   const [selectedProject, setSelectedProject] = useState<ProjectRecord | null>(null);
   const [selectedFormula, setSelectedFormula] = useState<LiveFormulaView | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
+  const [snapshotInfoOpen, setSnapshotInfoOpen] = useState(false);
   const exportRef = useRef<HTMLDivElement | null>(null);
+  const snapshotInfoRef = useRef<HTMLDivElement | null>(null);
 
   const loadDatasets = useCallback(async (isInitial = false) => {
     if (isInitial) setLoading(true);
@@ -104,10 +108,49 @@ export default function App() {
       if (exportRef.current && !exportRef.current.contains(e.target as Node)) {
         setExportOpen(false);
       }
+      if (snapshotInfoRef.current && !snapshotInfoRef.current.contains(e.target as Node)) {
+        setSnapshotInfoOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setExportOpen(false);
+        setSnapshotInfoOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
+
+  // Latest file-modified timestamp across all 6 /data/ spreadsheets + /data/formula/kpi_formula_engine.csv
+  const latestModified = useMemo(() => {
+    const allSources = formulaDataset ? [...datasets, formulaDataset] : [...datasets];
+    if (allSources.length === 0) {
+      return {
+        iso: SNAPSHOT_UTC,
+        file: '/data/ (baseline)',
+        count: 0,
+      };
+    }
+    let newest = allSources[0];
+    let newestTime = new Date(newest.lastModifiedUtc).getTime();
+    for (const ds of allSources.slice(1)) {
+      const t = new Date(ds.lastModifiedUtc).getTime();
+      if (Number.isFinite(t) && t > newestTime) {
+        newest = ds;
+        newestTime = t;
+      }
+    }
+    return {
+      iso: newest.lastModifiedUtc,
+      file: `/data/${newest.file}`,
+      count: allSources.length,
+    };
+  }, [datasets, formulaDataset]);
 
   // Derive entire dashboard state live from the 6 relational CSV/XLSX tables
   const derived = useMemo(() => deriveDashboardFromDatasets(datasets), [datasets]);
@@ -327,6 +370,9 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-app)] text-[var(--text-primary)]">
+      {/* Executive Profile Masthead (scrolls cleanly away above sticky nav header) */}
+      <ProfileMasthead onOpenPortfolio={() => setActiveTab('data')} />
+
       {/* Strict 3-zone Top Bar Contract */}
       <header className="bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] sticky top-0 z-30">
         <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
@@ -480,12 +526,53 @@ export default function App() {
               Google Sheets, or the Data tab and every KPI, RAG status, and chart recalculates automatically.
             </p>
           </div>
-          <div className="text-xs text-[var(--text-muted)] shrink-0 lg:text-right">
-            <div>Snapshot · {SNAPSHOT_UTC.replace('T', ' ').slice(0, 16)} UTC</div>
+          <div className="relative text-xs text-[var(--text-muted)] shrink-0 lg:text-right" ref={snapshotInfoRef}>
+            <div className="inline-flex items-center gap-1.5 justify-end">
+              <span className="font-mono tabular-nums">
+                Snapshot · {formatIst(latestModified.iso)}
+              </span>
+              <button
+                type="button"
+                onClick={() => setSnapshotInfoOpen((prev) => !prev)}
+                onMouseEnter={() => setSnapshotInfoOpen(true)}
+                onMouseLeave={() => setSnapshotInfoOpen(false)}
+                aria-label="About Snapshot timestamp"
+                aria-expanded={snapshotInfoOpen}
+                className="text-[var(--text-muted)] hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
+              >
+                <Info className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
             <div className="mt-0.5">
-              Live source: {datasets.length} spreadsheets synced
+              Live source: {latestModified.count || datasets.length} spreadsheets synced
               {isSyncing ? ' · Refreshing…' : ''}
             </div>
+
+            {snapshotInfoOpen && (
+              <div
+                role="tooltip"
+                className="absolute right-0 mt-2 w-72 bg-[var(--bg-surface)] border border-[var(--border-strong)] p-3.5 text-left z-40 text-xs"
+              >
+                <div className="font-semibold text-[var(--text-primary)]">
+                  Latest File-Modified Timestamp
+                </div>
+                <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                  Displays the newest save time across all 6 relational spreadsheets in{' '}
+                  <span className="font-mono text-[var(--accent-primary)]">/data/</span> and the
+                  editable{' '}
+                  <span className="font-mono text-[var(--accent-primary)]">
+                    /data/formula/kpi_formula_engine.csv
+                  </span>
+                  . Updates automatically whenever a row is added, edited, uploaded, or synced.
+                </p>
+                <div className="mt-2.5 pt-2 border-t border-[var(--border-subtle)] text-[11px] text-[var(--text-muted)]">
+                  Most recent file:{' '}
+                  <span className="font-mono text-[var(--text-primary)] break-all">
+                    {latestModified.file}
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
         </section>
 

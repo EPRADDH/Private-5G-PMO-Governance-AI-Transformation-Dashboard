@@ -167,6 +167,22 @@ export interface CaseStudyCard {
 
 export const SNAPSHOT_UTC = '2026-12-30T17:00:00Z';
 
+export function formatIst(isoString: string): string {
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return isoString;
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(date);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '00';
+  return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')} IST`;
+}
+
 export const PILOT_ENVELOPE = {
   programmeTitle: 'Private 5G & AI-Enabled EMS Pilot',
   subtitle: 'Underground Haulage & Safety Telemetry · 20-Week Controlled Pilot (2–3 Shafts)',
@@ -242,7 +258,7 @@ export function getFeedFreshness(feed: DataFeedMeta): {
   const last = new Date(feed.lastUpdatedUtc).getTime();
   const hoursOld = Math.max(0, Math.round((ref - last) / 36e5));
   const status = hoursOld > feed.expectedCadenceHours * 2 ? 'Degraded' : 'Fresh';
-  const displayUtc = feed.lastUpdatedUtc.replace('T', ' ').slice(0, 16) + ' UTC';
+  const displayUtc = formatIst(feed.lastUpdatedUtc);
   return { hoursOld, status, displayUtc };
 }
 
@@ -674,7 +690,7 @@ export const INITIAL_RAID_ITEMS: RaidItem[] = [
     ageDays: 8,
     owner: 'S. Nair',
     status: 'Open',
-    aiEarlyWarning: 'Alert-fatigue pulse flagged +18% duplicate ticket volume between 06:00–07:00 UTC.',
+    aiEarlyWarning: 'Alert-fatigue pulse flagged +18% duplicate ticket volume between 11:30–12:30 IST.',
     mitigationPlan: 'Tuned deduplication window from 45s to 120s and applied topology suppression rules before shadow-mode scoring.',
     escalationPath: 'S2 · NOC Manager + ITSM Lead (Weekly SteerCo watch)',
   },
@@ -1232,7 +1248,7 @@ export const GOVERNANCE_RULES = [
     id: 'GR-3',
     title: 'Enforce data-freshness transparency',
     description:
-      'Every card displays Last Updated (UTC) and Source Status. Any feed stale beyond 2× its expected cadence is automatically flagged Degraded (see Vendor EMS API Feed).',
+      'Every card displays Last Updated (IST) and Source Status. Any feed stale beyond 2× its expected cadence is automatically flagged Degraded (see Vendor EMS API Feed).',
   },
 ];
 
